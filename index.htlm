@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRANSISTAR チームオーダーお見積もり計算</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* スマホでのタップ領域と入力欄の視認性を高めるカスタムスタイル */
+    body {
+      font-family: "Noto Sans JP", "Inter", sans-serif;
+      -webkit-tap-highlight-color: rgba(14, 165, 233, 0.18);
+    }
+
+    .input-highlight {
+      background-color: #f0f9ff;
+      border-color: #7dd3fc;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-highlight:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    /* 数値入力のスピンボタンをスッキリ表示 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <!-- ヘッダーカード -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold mb-3">
+        <span>ログイン不要・ブラウザ完結</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        TRANSISTAR チームオーダー見積もり
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        水色の入力欄からアイテムと人数を選ぶだけで、お見積り金額を自動計算します。iPhoneやスマホのブラウザからそのままご利用いただけます。
+      </p>
+    </header>
+
+    <!-- ブロック1：ユニフォーム（CP / GK） -->
+    <section aria-labelledby="uniform-heading" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="uniform-heading" class="text-lg font-bold text-slate-900">
+            1. ユニフォーム見積もり
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            CP・GKのアイテムと人数をお選びください（税込）
+          </p>
+        </div>
+        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+          CP・GK 同時計算可
+        </span>
+      </div>
+
+      <!-- CP / GK 2列（スマホ縦画面でも押しやすい余白とサイズ） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- CP ユニフォーム -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">CP ユニフォーム</h3>
+            <span id="cp-unit-price" class="text-xs font-semibold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md">
+              単価 ¥0
+            </span>
+          </div>
+
+          <div>
+            <label for="cp-item" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              アイテムを選択
+            </label>
+            <select
+              id="cp-item"
+              class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-base font-medium text-slate-900 cursor-pointer"
+            >
+              <option value="none" data-price="0">選択なし（¥0）</option>
+              <option value="set" data-price="17600" selected>上下セット（¥17,600）</option>
+              <option value="shirt" data-price="8800">シャツのみ（¥8,800）</option>
+              <option value="pants" data-price="8800">パンツのみ（¥8,800）</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cp-qty" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              人数を入力
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="cp-qty"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="999"
+                step="1"
+                value="0"
+                class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-base font-semibold text-slate-900"
+              />
+              <span class="text-sm font-medium text-slate-600 shrink-0">名</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-sm">
+            <span class="text-slate-600">CP 小計</span>
+            <span id="cp-subtotal" class="font-bold text-slate-900">¥0</span>
+          </div>
+        </div>
+
+        <!-- GK ユニフォーム -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">GK ユニフォーム</h3>
+            <span id="gk-unit-price" class="text-xs font-semibold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md">
+              単価 ¥0
+            </span>
+          </div>
+
+          <div>
+            <label for="gk-item" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              アイテムを選択
+            </label>
+            <select
+              id="gk-item"
+              class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-base font-medium text-slate-900 cursor-pointer"
+            >
+              <option value="none" data-price="0" selected>選択なし（¥0）</option>
+              <option value="set" data-price="18700">上下セット（¥18,700）</option>
+              <option value="shirt" data-price="9350">シャツのみ（¥9,350）</option>
+              <option value="pants" data-price="9350">パンツのみ（¥9,350）</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="gk-qty" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              人数を入力
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="gk-qty"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="999"
+                step="1"
+                value="0"
+                class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-base font-semibold text-slate-900"
+              />
+              <span class="text-sm font-medium text-slate-600 shrink-0">名</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-sm">
+            <span class="text-slate-600">GK 小計</span>
+            <span id="gk-subtotal" class="font-bold text-slate-900">¥0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ユニフォーム小計バー -->
+      <div class="rounded-xl bg-slate-100 px-4 py-3 flex items-center justify-between">
+        <span class="text-sm font-semibold text-slate-700">ユニフォーム小計（CP＋GK）</span>
+        <span id="uniform-subtotal" class="text-base sm:text-lg font-bold text-slate-900">¥0</span>
+      </div>
+    </section>
+
+    <!-- ブロック2：その他アイテム -->
+    <section aria-labelledby="other-heading" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="other-heading" class="text-lg font-bold text-slate-900">
+            2. その他アイテム
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            ピステ・ジャージ・ウィンドブレーカー・ウォーマー・ベンチコートからお選びください
+          </p>
+        </div>
+        <span id="other-unit-price" class="text-xs font-semibold text-sky-700 bg-sky-100/80 px-2.5 py-1 rounded-md">
+          単価 ¥0
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="other-item" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            その他アイテムを選択
+          </label>
+          <select
+            id="other-item"
+            class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-sm sm:text-base font-medium text-slate-900 cursor-pointer"
+          >
+            <option value="none" data-price="0" selected>選択なし（¥0）</option>
+            <option value="piste" data-price="22000">ピステ（¥22,000）</option>
+            <option value="jersey" data-price="26400">ジャージ（¥26,400）</option>
+            <option value="windbreaker" data-price="26400">ウィンドブレーカー（¥26,400）</option>
+            <option value="warmer" data-price="28600">ウォーマー（¥28,600）</option>
+            <option value="benchcoat" data-price="26500">ベンチコート（¥26,500）</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="other-qty" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            人数を入力
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="other-qty"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="999"
+              step="1"
+              value="0"
+              class="input-highlight w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-base font-semibold text-slate-900"
+            />
+            <span class="text-sm font-medium text-slate-600 shrink-0">名</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-100 px-4 py-3 flex items-center justify-between">
+        <span class="text-sm font-semibold text-slate-700">その他アイテム小計</span>
+        <span id="other-subtotal" class="text-base sm:text-lg font-bold text-slate-900">¥0</span>
+      </div>
+    </section>
+
+    <!-- 総合計＆操作カード -->
+    <section aria-labelledby="total-heading" class="bg-white rounded-2xl shadow-md border-2 border-sky-200 p-5 sm:p-6 space-y-5">
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between text-sm text-slate-600">
+          <span>ユニフォーム小計</span>
+          <span id="summary-uniform" class="font-semibold text-slate-800">¥0</span>
+        </div>
+        <div class="flex items-center justify-between text-sm text-slate-600">
+          <span>その他アイテム小計</span>
+          <span id="summary-other" class="font-semibold text-slate-800">¥0</span>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-baseline justify-between gap-2">
+          <h2 id="total-heading" class="text-base sm:text-lg font-bold text-slate-900">
+            お見積り総合計
+          </h2>
+          <span id="grand-total" class="text-2xl sm:text-3xl font-bold tracking-tight text-sky-700">
+            ¥0
+          </span>
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          id="copy-btn"
+          class="min-h-[48px] px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>金額をコピー</span>
+        </button>
+
+        <button
+          type="button"
+          id="reset-btn"
+          class="min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>リセット</span>
+        </button>
+      </div>
+
+      <!-- コピー結果・通知メッセージ領域（alert代替） -->
+      <div
+        id="status-message"
+        role="status"
+        aria-live="polite"
+        class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border"
+      ></div>
+    </section>
+
+  </div>
+
+  <script>
