@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -50,14 +50,11 @@
   <div class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
     <!-- ヘッダーカード -->
     <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold mb-3">
-        <span>ログイン不要・ブラウザ完結</span>
-      </div>
       <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
         TRANSISTAR チームオーダー見積もり
       </h1>
       <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-        水色の入力欄からアイテムと人数を選ぶだけで、お見積り金額を自動計算します。iPhoneやスマホのブラウザからそのままご利用いただけます。
+        水色の入力欄からアイテムと人数を選ぶだけで、お見積り金額を自動計算します。iPhoneやスマホのブラウザからそのままご利用いただけます。加工内容やご注文条件によって追加料金がかかる場合もあり、多少金額は前後いたします。
       </p>
     </header>
 
@@ -328,173 +325,4 @@
 
       function formatYen(amount) {
         const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
-        return '¥' + safe.toLocaleString('ja-JP');
-      }
-
-      function getSelectPrice(selectEl) {
-        if (!selectEl) return 0;
-        const selectedOption = selectEl.options[selectEl.selectedIndex];
-        const rawPrice = selectedOption ? Number(selectedOption.dataset.price) : 0;
-        return Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0;
-      }
-
-      function parseQuantity(inputEl, normalizeField = false) {
-        if (!inputEl) return 0;
-        // 全角数字を半角に変換し、数字以外を除去
-        const halfWidth = String(inputEl.value ?? '').replace(/[０-９]/g, (ch) =>
-          String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
-        );
-        const digitsOnly = halfWidth.replace(/[^0-9]/g, '');
-
-        if (digitsOnly === '') {
-          if (normalizeField) {
-            inputEl.value = '0';
-          }
-          return 0;
-        }
-
-        const clamped = Math.min(999, Math.max(0, parseInt(digitsOnly, 10)));
-        if (normalizeField || String(clamped) !== inputEl.value) {
-          if (document.activeElement !== inputEl || normalizeField) {
-            inputEl.value = String(clamped);
-          }
-        }
-        return clamped;
-      }
-
-      function showStatus(text, isSuccess = true) {
-        if (!elements.statusMessage) return;
-        if (statusTimeoutId) {
-          clearTimeout(statusTimeoutId);
-        }
-
-        elements.statusMessage.textContent = text;
-        elements.statusMessage.className = isSuccess
-          ? 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border bg-sky-50 text-sky-800 border-sky-200'
-          : 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border bg-amber-50 text-amber-900 border-amber-200';
-
-        statusTimeoutId = setTimeout(() => {
-          elements.statusMessage.className = 'hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border';
-          elements.statusMessage.textContent = '';
-        }, 4000);
-      }
-
-      function calculateAll(normalizeInputs = false) {
-        const cpUnit = getSelectPrice(elements.cpItem);
-        const cpCount = parseQuantity(elements.cpQty, normalizeInputs);
-        const cpSub = cpUnit * cpCount;
-
-        const gkUnit = getSelectPrice(elements.gkItem);
-        const gkCount = parseQuantity(elements.gkQty, normalizeInputs);
-        const gkSub = gkUnit * gkCount;
-
-        const uniformSub = cpSub + gkSub;
-
-        const otherUnit = getSelectPrice(elements.otherItem);
-        const otherCount = parseQuantity(elements.otherQty, normalizeInputs);
-        const otherSub = otherUnit * otherCount;
-
-        const total = uniformSub + otherSub;
-
-        elements.cpUnitPrice.textContent = '単価 ' + formatYen(cpUnit);
-        elements.cpSubtotal.textContent = formatYen(cpSub);
-
-        elements.gkUnitPrice.textContent = '単価 ' + formatYen(gkUnit);
-        elements.gkSubtotal.textContent = formatYen(gkSub);
-
-        elements.uniformSubtotal.textContent = formatYen(uniformSub);
-
-        elements.otherUnitPrice.textContent = '単価 ' + formatYen(otherUnit);
-        elements.otherSubtotal.textContent = formatYen(otherSub);
-
-        elements.summaryUniform.textContent = formatYen(uniformSub);
-        elements.summaryOther.textContent = formatYen(otherSub);
-        elements.grandTotal.textContent = formatYen(total);
-
-        return {
-          cpUnit,
-          cpCount,
-          cpSub,
-          gkUnit,
-          gkCount,
-          gkSub,
-          uniformSub,
-          otherUnit,
-          otherCount,
-          otherSub,
-          total,
-        };
-      }
-
-      function buildEstimateText(data) {
-        const cpLabel = elements.cpItem.options[elements.cpItem.selectedIndex]?.textContent.trim() || '選択なし';
-        const gkLabel = elements.gkItem.options[elements.gkItem.selectedIndex]?.textContent.trim() || '選択なし';
-        const otherLabel = elements.otherItem.options[elements.otherItem.selectedIndex]?.textContent.trim() || '選択なし';
-
-        return [
-          '【TRANSISTAR チームオーダーお見積り】',
-          `・CPユニフォーム：${cpLabel} × ${data.cpCount}名 ＝ ${formatYen(data.cpSub)}`,
-          `・GKユニフォーム：${gkLabel} × ${data.gkCount}名 ＝ ${formatYen(data.gkSub)}`,
-          `・その他アイテム：${otherLabel} × ${data.otherCount}名 ＝ ${formatYen(data.otherSub)}`,
-          `・お見積り総合計（税込）：${formatYen(data.total)}`,
-        ].join('\n');
-      }
-
-      async function copyEstimate() {
-        const data = calculateAll(true);
-        const text = buildEstimateText(data);
-
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.setAttribute('readonly', '');
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-          }
-          showStatus('お見積り内訳と総合計をクリップボードにコピーしました。', true);
-        } catch (err) {
-          showStatus('コピーに失敗しました。画面の金額をご確認ください。', false);
-        }
-      }
-
-      function resetForm() {
-        elements.cpItem.value = 'set';
-        elements.cpQty.value = '0';
-
-        elements.gkItem.value = 'none';
-        elements.gkQty.value = '0';
-
-        elements.otherItem.value = 'none';
-        elements.otherQty.value = '0';
-
-        calculateAll(true);
-        showStatus('入力内容を初期状態にリセットしました。', true);
-      }
-
-      // 選択・入力イベントの登録
-      [elements.cpItem, elements.gkItem, elements.otherItem].forEach((selectEl) => {
-        selectEl.addEventListener('change', () => calculateAll(false));
-      });
-
-      [elements.cpQty, elements.gkQty, elements.otherQty].forEach((inputEl) => {
-        inputEl.addEventListener('input', () => calculateAll(false));
-        inputEl.addEventListener('change', () => calculateAll(true));
-        inputEl.addEventListener('blur', () => calculateAll(true));
-      });
-
-      elements.copyBtn.addEventListener('click', copyEstimate);
-      elements.resetBtn.addEventListener('click', resetForm);
-
-      // 初期表示時の計算反映
-      calculateAll(true);
-    })();
-  </script>
-</body>
-</html>
+        return '¥' + safe
